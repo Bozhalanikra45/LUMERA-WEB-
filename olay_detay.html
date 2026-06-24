@@ -1,0 +1,952 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Lumera | Olay Detay</title>
+  <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Playfair+Display:wght@700;900&family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+
+    :root {
+      --red: #df2638;
+      --bg: #1a1a1a;
+      --card: #0f0f0f;
+      --card2: #111111;
+      --border: rgba(255,255,255,0.08);
+      --text-muted: rgba(255,255,255,0.5);
+    }
+
+    body { min-height: 100vh; background: var(--bg); color: white; font-family: 'Inter', sans-serif; font-size: 15px; overflow-x: hidden; }
+    .page { min-height: 100vh; display: flex; flex-direction: column; }
+
+    /* ── NAVBAR ── */
+    .navbar {
+      width: 100%;
+      height: 72px;
+      padding: 0 70px;
+      background: #0d0d0d;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-shrink: 0;
+      position: sticky;
+      top: 0;
+      z-index: 100;
+    }
+
+    .brand { display: flex; align-items: center; gap: 12px; text-decoration: none; color: white; font-weight: 800; font-size: 1.25rem; }
+    .brand-circle { width: 32px; height: 32px; border-radius: 50%; background: var(--red); display: flex; align-items: center; justify-content: center; font-weight: 900; font-size: 0.95rem; color: white; }
+    .nav-links { list-style: none; display: flex; align-items: center; gap: 34px; }
+    .nav-links a { text-decoration: none; color: rgba(255,255,255,0.55); font-weight: 700; font-size: 0.95rem; transition: 0.2s; }
+    .nav-links a:hover { color: white; }
+    .nav-links a.active { color: var(--red); }
+
+    /* ── BREADCRUMB ── */
+    .breadcrumb {
+      padding: 12px 70px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.8rem;
+      color: rgba(255,255,255,0.3);
+      border-bottom: 1px solid var(--border);
+      background: #0d0d0d;
+    }
+    .breadcrumb a { color: rgba(255,255,255,0.3); text-decoration: none; transition: 0.2s; }
+    .breadcrumb a:hover { color: rgba(255,255,255,0.7); }
+    .breadcrumb .sep { color: rgba(255,255,255,0.15); }
+    .breadcrumb .current { color: rgba(255,255,255,0.6); }
+
+    /* ── LAYOUT ── */
+    main { flex: 1; display: grid; grid-template-columns: 1fr 340px; gap: 24px; padding: 32px 70px; }
+    .main-col { display: flex; flex-direction: column; gap: 16px; }
+    .side-col  { display: flex; flex-direction: column; gap: 14px; }
+
+    /* ── KARTLAR ── */
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 22px 26px;
+      transition: border-color 0.2s;
+    }
+
+    .card-label {
+      font-size: 0.65rem;
+      font-weight: 900;
+      letter-spacing: 4px;
+      text-transform: uppercase;
+      color: rgba(255,255,255,0.3);
+      margin-bottom: 14px;
+    }
+
+    /* ── OLAY BAŞLIK ── */
+    .event-header {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-left: 3px solid var(--red);
+      border-radius: 16px;
+      padding: 22px 26px;
+    }
+
+    .event-top { display: flex; align-items: flex-start; justify-content: space-between; gap: 16px; }
+    .event-id { font-size: 0.7rem; font-weight: 700; letter-spacing: 3px; color: rgba(255,255,255,0.3); margin-bottom: 10px; font-family: 'Inter', monospace; }
+    .event-title { font-family: 'Bebas Neue', sans-serif; font-size: 1.9rem; letter-spacing: 1px; line-height: 1.1; margin-bottom: 6px; }
+    .event-location { font-size: 0.88rem; color: var(--text-muted); margin-bottom: 14px; }
+
+    .badge-row { display: flex; gap: 8px; flex-wrap: wrap; }
+    .badge { font-size: 0.7rem; font-weight: 800; padding: 4px 12px; border-radius: 999px; }
+    .badge-red    { background: var(--red); color: white; }
+    .badge-orange { background: #e8791a; color: white; }
+    .badge-gray   { background: rgba(255,255,255,0.08); color: rgba(255,255,255,0.65); border: 1px solid rgba(255,255,255,0.1); }
+
+    .risk-block { text-align: right; flex-shrink: 0; }
+    .risk-label { font-size: 0.65rem; font-weight: 700; letter-spacing: 3px; text-transform: uppercase; color: rgba(255,255,255,0.3); margin-bottom: 6px; }
+    .risk-value { font-family: 'Bebas Neue', sans-serif; font-size: 3.2rem; line-height: 1; letter-spacing: 1px; }
+    .risk-value.kritik { color: var(--red); }
+    .risk-value.yuksek { color: #e8791a; }
+    .risk-value.orta   { color: #d6aa22; }
+    .risk-value.dusuk  { color: #2e8b57; }
+    .risk-max { font-size: 0.78rem; color: rgba(255,255,255,0.2); margin-top: 2px; }
+
+    /* ── BİLDİRİMLER ── */
+    .bildirim-list { display: flex; flex-direction: column; gap: 8px; }
+
+    .bildirim-card {
+      background: #1a1a1a;
+      border: 1px solid rgba(255,255,255,0.06);
+      border-radius: 10px;
+      padding: 12px 14px;
+      transition: border-color 0.2s;
+    }
+    .bildirim-card:hover { border-color: rgba(255,255,255,0.12); }
+
+    .bildirim-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 7px; }
+    .bildirim-source { display: flex; align-items: center; gap: 6px; font-size: 0.75rem; font-weight: 700; color: rgba(255,255,255,0.4); }
+    .source-dot { width: 7px; height: 7px; border-radius: 50%; flex-shrink: 0; }
+    .bildirim-time { font-size: 0.7rem; color: rgba(255,255,255,0.25); font-family: 'Inter', monospace; }
+    .bildirim-text { font-size: 0.88rem; color: rgba(255,255,255,0.72); line-height: 1.6; }
+    .bildirim-text em { font-style: normal; background: rgba(223,38,56,0.15); color: #ff7a85; padding: 0 3px; border-radius: 3px; }
+
+    .show-more-btn {
+      background: transparent;
+      border: 1px solid rgba(255,255,255,0.08);
+      border-radius: 8px;
+      color: rgba(255,255,255,0.35);
+      font-size: 0.8rem;
+      font-family: 'Inter', sans-serif;
+      padding: 10px;
+      cursor: pointer;
+      width: 100%;
+      margin-top: 4px;
+      transition: 0.2s;
+      letter-spacing: 0.3px;
+    }
+    .show-more-btn:hover { border-color: rgba(255,255,255,0.2); color: rgba(255,255,255,0.65); }
+
+    /* ── YZ ANALİZİ ── */
+    .ai-box {
+      background: rgba(223,38,56,0.05);
+      border: 1px solid rgba(223,38,56,0.18);
+      border-radius: 10px;
+      padding: 16px 18px;
+    }
+    .ai-tag { font-size: 0.62rem; font-weight: 900; letter-spacing: 4px; text-transform: uppercase; color: var(--red); margin-bottom: 10px; }
+    .ai-text { font-size: 0.88rem; color: rgba(255,255,255,0.62); line-height: 1.75; }
+    .ai-text strong { color: rgba(255,255,255,0.9); font-weight: 700; }
+
+    /* ── GÜVEN DAĞILIMI ── */
+    .conf-rows { display: flex; flex-direction: column; gap: 12px; }
+    .conf-row { display: flex; align-items: center; gap: 12px; }
+    .conf-lbl { font-size: 0.8rem; color: var(--text-muted); width: 120px; flex-shrink: 0; }
+    .conf-track { flex: 1; height: 5px; background: rgba(255,255,255,0.06); border-radius: 3px; overflow: hidden; }
+    .conf-fill { height: 100%; border-radius: 3px; width: 0; transition: width 1.3s cubic-bezier(.4,0,.2,1); }
+    .conf-pct { font-size: 0.8rem; color: rgba(255,255,255,0.35); width: 34px; text-align: right; font-family: 'Inter', monospace; }
+
+    /* ── ZAMAN ÇİZELGESİ ── */
+    .timeline { display: flex; flex-direction: column; }
+    .tl-item { display: flex; gap: 14px; }
+    .tl-line { display: flex; flex-direction: column; align-items: center; }
+    .tl-dot { width: 10px; height: 10px; border-radius: 50%; border: 2px solid; flex-shrink: 0; margin-top: 5px; }
+    .tl-connector { width: 1px; flex: 1; background: rgba(255,255,255,0.07); margin: 4px 0; min-height: 22px; }
+    .tl-item:last-child .tl-connector { display: none; }
+    .tl-body { padding-bottom: 20px; }
+    .tl-time  { font-size: 0.7rem; color: rgba(255,255,255,0.25); margin-bottom: 3px; font-family: 'Inter', monospace; }
+    .tl-title { font-size: 0.88rem; color: rgba(255,255,255,0.85); font-weight: 600; margin-bottom: 2px; }
+    .tl-desc  { font-size: 0.76rem; color: rgba(255,255,255,0.38); line-height: 1.5; }
+
+    /* ── SAĞ KOL ── */
+    .mini-map { background: #111; border: 1px solid rgba(255,255,255,0.06); border-radius: 10px; height: 120px; overflow: hidden; position: relative; }
+    .mini-map svg { width: 100%; height: 100%; display: block; }
+    .map-label { position: absolute; bottom: 6px; left: 8px; font-size: 0.65rem; color: rgba(255,255,255,0.25); font-family: 'Inter', monospace; }
+
+    .stat-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    .stat-item { background: var(--card); border: 1px solid var(--border); border-radius: 10px; padding: 14px 16px; }
+    .stat-val { font-family: 'Bebas Neue', sans-serif; font-size: 1.8rem; color: white; line-height: 1; letter-spacing: 0.5px; }
+    .stat-lbl { font-size: 0.68rem; color: rgba(255,255,255,0.3); margin-top: 4px; line-height: 1.3; }
+
+    .detail-list { display: flex; flex-direction: column; }
+    .detail-row { display: flex; justify-content: space-between; align-items: center; padding: 10px 0; border-bottom: 1px solid rgba(255,255,255,0.05); gap: 12px; }
+    .detail-row:last-child { border-bottom: none; }
+    .detail-key { font-size: 0.68rem; font-weight: 700; letter-spacing: 1.5px; text-transform: uppercase; color: rgba(255,255,255,0.25); flex-shrink: 0; }
+    .detail-val { font-size: 0.85rem; color: rgba(255,255,255,0.82); font-weight: 600; text-align: right; }
+
+    /* ── KARAR ── */
+    .karar-header { margin-bottom: 16px; }
+    .karar-title { font-family: 'Bebas Neue', sans-serif; font-size: 1.3rem; letter-spacing: 1px; margin-bottom: 4px; }
+    .karar-sub { font-size: 0.75rem; color: rgba(255,255,255,0.35); line-height: 1.5; }
+
+    .karar-options { display: flex; flex-direction: column; gap: 8px; margin-bottom: 14px; }
+
+    .karar-btn {
+      display: flex;
+      align-items: center;
+      padding: 11px 14px;
+      border-radius: 8px;
+      border: 1px solid;
+      font-size: 0.83rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: 0.18s;
+      background: transparent;
+      width: 100%;
+      font-family: 'Inter', sans-serif;
+      letter-spacing: 0.2px;
+    }
+    .karar-btn:hover { opacity: 0.85; }
+    .karar-btn.selected { border-width: 1.5px; }
+
+    .kb-deploy   { border-color: rgba(39,174,96,0.35); color: #27ae60; }
+    .kb-deploy.selected   { background: rgba(39,174,96,0.07); border-color: #27ae60; }
+    .kb-escalate { border-color: rgba(232,121,26,0.35); color: #e8791a; }
+    .kb-escalate.selected { background: rgba(232,121,26,0.07); border-color: #e8791a; }
+    .kb-monitor  { border-color: rgba(91,141,238,0.35); color: #5b8dee; }
+    .kb-monitor.selected  { background: rgba(91,141,238,0.07); border-color: #5b8dee; }
+    .kb-false    { border-color: rgba(255,255,255,0.1); color: rgba(255,255,255,0.35); }
+    .kb-false.selected    { background: rgba(255,255,255,0.04); border-color: rgba(255,255,255,0.25); }
+
+    .karar-note {
+      width: 100%;
+      background: #1a1a1a;
+      border: 1px solid rgba(255,255,255,0.08);
+      border-radius: 8px;
+      padding: 10px 14px;
+      font-size: 0.83rem;
+      color: white;
+      font-family: 'Inter', sans-serif;
+      resize: none;
+      min-height: 64px;
+      outline: none;
+      transition: 0.2s;
+      margin-bottom: 12px;
+    }
+    .karar-note::placeholder { color: rgba(255,255,255,0.18); }
+    .karar-note:focus { border-color: rgba(255,255,255,0.2); }
+
+    .submit-btn {
+      width: 100%;
+      border: none;
+      background: var(--red);
+      color: white;
+      padding: 14px;
+      border-radius: 999px;
+      font-size: 0.9rem;
+      font-weight: 900;
+      cursor: pointer;
+      font-family: 'Inter', sans-serif;
+      transition: 0.2s;
+      letter-spacing: 0.5px;
+    }
+    .submit-btn:hover { background: #c4202f; transform: translateY(-1px); }
+    .submit-btn:disabled { background: #2a0a0a; color: rgba(255,255,255,0.25); cursor: not-allowed; transform: none; }
+    .submit-btn.success { background: #1a5c00; }
+    .submit-note { font-size: 0.7rem; color: rgba(255,255,255,0.2); text-align: center; margin-top: 8px; line-height: 1.5; }
+
+    .demo-link-btn {
+      display: block;
+      width: 100%;
+      text-align: center;
+      background: white;
+      color: #111;
+      padding: 13px;
+      border-radius: 999px;
+      font-size: 0.9rem;
+      font-weight: 900;
+      cursor: pointer;
+      font-family: 'Inter', sans-serif;
+      transition: 0.2s;
+      letter-spacing: 0.5px;
+      text-decoration: none;
+    }
+    .demo-link-btn:hover { background: #f0f0f0; transform: translateY(-1px); }
+
+    .divider { border: none; border-top: 1px solid rgba(255,255,255,0.06); }
+
+    /* ── FOOTER ── */
+    .footer { height: 66px; padding: 0 70px; background: #0d0d0d; border-top: 1px solid var(--border); display: flex; align-items: center; justify-content: space-between; color: rgba(255,255,255,0.35); font-size: 0.82rem; flex-shrink: 0; }
+    .footer strong { color: white; font-weight: 800; }
+
+    /* ── MOBİL ── */
+    @media (max-width: 900px) {
+      .navbar { height: auto; padding: 18px 24px; flex-direction: column; gap: 16px; position: relative; }
+      .nav-links { gap: 18px; flex-wrap: wrap; justify-content: center; }
+      .breadcrumb { padding: 10px 20px; }
+      main { grid-template-columns: 1fr; padding: 20px; gap: 14px; }
+      .side-col { order: -1; }
+      .footer { height: auto; padding: 18px 24px; flex-direction: column; gap: 8px; text-align: center; }
+    }
+  </style>
+</head>
+<body>
+<div class="page">
+
+  <nav class="navbar">
+    <a href="index.html" class="brand">
+      <svg width="32" height="32" viewBox="-24 -24 48 48" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+  <path d="M 0,-22 A 22,22 0 0 1 19,11" fill="none" stroke="#6B0F1A" stroke-width="2.8" stroke-linecap="round"/>
+  <path d="M 19,11 A 22,22 0 0 1 -9.5,20.8" fill="none" stroke="#6B0F1A" stroke-width="1.3" stroke-linecap="round" opacity="0.45"/>
+  <path d="M -19,11 A 22,22 0 0 1 0,-22" fill="none" stroke="#6B0F1A" stroke-width="0.7" stroke-linecap="round" opacity="0.2"/>
+  <path d="M 7,-14 A 15,15 0 0 1 15,7" fill="none" stroke="#9B1A28" stroke-width="1.2" stroke-linecap="round" opacity="0.6"/>
+  <path d="M -15,7 A 15,15 0 0 1 -7,-14" fill="none" stroke="#9B1A28" stroke-width="0.6" stroke-linecap="round" opacity="0.2"/>
+  <text x="0" y="7" font-family="Georgia,serif" font-size="19" font-weight="700" fill="#6B0F1A" text-anchor="middle" letter-spacing="-1">LM</text>
+</svg>
+      <span>Lumera</span>
+    </a>
+    <ul class="nav-links">
+      <li><a href="sistem.html">Sistem</a></li>
+      <li><a href="hakkinda.html">Hakkında</a></li>
+      <li><a href="harita.html">Harita</a></li>
+      <li><a href="olay_detay.html" class="active">Olay Detay</a></li>
+    </ul>
+  </nav>
+
+  <div class="breadcrumb">
+    <a href="harita.html">Harita</a>
+    <span class="sep">/</span>
+    <span class="current">Olay #E-142 — Hatay / Antakya</span>
+  </div>
+
+  <main>
+    <div class="main-col">
+
+      <!-- Başlık -->
+      <div class="event-header">
+        <div class="event-top">
+          <div>
+            <div class="event-id">OLAY #E-142 &nbsp;·&nbsp; 14 Şubat 2025, 03:17</div>
+            <div class="event-title">Deprem / Enkaz Altı Kişi</div>
+            <div class="event-location">Hatay / Antakya — Atatürk Cad. çevresi</div>
+            <div class="badge-row">
+              <span class="badge badge-red">Kritik</span>
+              <span class="badge badge-orange">Deprem</span>
+              <span class="badge badge-gray">14 bildirim</span>
+              <span class="badge badge-gray">Arama kurtarma</span>
+            </div>
+          </div>
+          <div class="risk-block">
+            <div class="risk-label">Risk skoru</div>
+            <div class="risk-value kritik">0.87</div>
+            <div class="risk-max">/ 1.00</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Bildirimler -->
+      <div class="card">
+        <div class="card-label">Gelen bildirimler (14)</div>
+        <div class="bildirim-list">
+
+          <div class="bildirim-card">
+            <div class="bildirim-top">
+              <span class="bildirim-source"><span class="source-dot" style="background:#df2638"></span>112 Çağrı Merkezi</span>
+              <span class="bildirim-time">03:17</span>
+            </div>
+            <div class="bildirim-text">"Hatay Antakya'da <em>3 kişi enkaz altında</em>, bina çöktü, sesler geliyor. Atatürk Cad. yakını."</div>
+          </div>
+
+          <div class="bildirim-card">
+            <div class="bildirim-top">
+              <span class="bildirim-source"><span class="source-dot" style="background:#5b8dee"></span>Sosyal medya</span>
+              <span class="bildirim-time">03:19</span>
+            </div>
+            <div class="bildirim-text">"Antakya Atatürk caddesi yanı <em>bina yıkıldı</em> yardım edin içerde insanlar var"</div>
+          </div>
+
+          <div class="bildirim-card">
+            <div class="bildirim-top">
+              <span class="bildirim-source"><span class="source-dot" style="background:#2e8b57"></span>Saha ekibi</span>
+              <span class="bildirim-time">03:24</span>
+            </div>
+            <div class="bildirim-text">"<em>5 katlı bina kısmi çöküş</em>. Tahmini 4–6 kişi mahsur. Ağır ekipman gerekli."</div>
+          </div>
+
+          <div id="extraBildirimler" style="display:none; flex-direction:column; gap:8px;">
+            <div class="bildirim-card">
+              <div class="bildirim-top">
+                <span class="bildirim-source"><span class="source-dot" style="background:#5b8dee"></span>Sosyal medya</span>
+                <span class="bildirim-time">03:21</span>
+              </div>
+              <div class="bildirim-text">"enkaz hatay antakya yardım lazım <em>çocuk sesi</em> geliyor"</div>
+            </div>
+            <div class="bildirim-card">
+              <div class="bildirim-top">
+                <span class="bildirim-source"><span class="source-dot" style="background:#df2638"></span>112 Çağrı Merkezi</span>
+                <span class="bildirim-time">03:22</span>
+              </div>
+              <div class="bildirim-text">"Antakya merkez, <em>bina çöktü</em>, ekip gönderildi mi henüz kimse yok"</div>
+            </div>
+            <div class="bildirim-card">
+              <div class="bildirim-top">
+                <span class="bildirim-source"><span class="source-dot" style="background:#9b59b6"></span>Gönüllü / STK</span>
+                <span class="bildirim-time">03:26</span>
+              </div>
+              <div class="bildirim-text">"Sahada 2 ekibimiz var, <em>6 kişi</em> sesini duyuyoruz ama ulaşamıyoruz."</div>
+            </div>
+          </div>
+
+          <button class="show-more-btn" id="showMoreBtn" onclick="toggleMore()">
+            11 bildirimi daha göster
+          </button>
+        </div>
+      </div>
+
+      <!-- YZ Analizi -->
+      <div class="card">
+        <div class="card-label">Yapay zekâ analizi</div>
+        <div class="ai-box">
+          <div class="ai-tag">YZ ANALİZİ</div>
+          <p class="ai-text">
+            <strong>14 bildirimin 11'i</strong> aynı sokak bloğunu işaret ediyor. Bina tipi
+            (5 kat, 1980 öncesi yapı tahmini) ve saat (gece 03:17) göz önüne alındığında
+            <strong>mahsur kişi sayısının 4–8 arasında</strong> olması yüksek olasılıklı.
+            Sesli yanıt raporları hayatta kalan kişi olduğuna işaret ediyor.
+            Öncelikli ihtiyaç: <strong>ağır kaldırma ekipmanlı arama kurtarma timi</strong>.
+          </p>
+        </div>
+      </div>
+
+      <!-- Güven Dağılımı -->
+      <div class="card">
+        <div class="card-label">Model güven dağılımı</div>
+        <div class="conf-rows">
+          <div class="conf-row">
+            <span class="conf-lbl">Deprem / enkaz</span>
+            <div class="conf-track"><div class="conf-fill" style="background:#df2638" data-pct="89"></div></div>
+            <span class="conf-pct">%89</span>
+          </div>
+          <div class="conf-row">
+            <span class="conf-lbl">Yangın / enkaz</span>
+            <div class="conf-track"><div class="conf-fill" style="background:#e8791a" data-pct="7"></div></div>
+            <span class="conf-pct">%7</span>
+          </div>
+          <div class="conf-row">
+            <span class="conf-lbl">Diğer</span>
+            <div class="conf-track"><div class="conf-fill" style="background:#444" data-pct="4"></div></div>
+            <span class="conf-pct">%4</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Zaman Çizelgesi -->
+      <div class="card">
+        <div class="card-label">Olay zaman çizelgesi</div>
+        <div class="timeline">
+          <div class="tl-item">
+            <div class="tl-line">
+              <div class="tl-dot" style="border-color:#df2638;background:#1a0000"></div>
+              <div class="tl-connector"></div>
+            </div>
+            <div class="tl-body">
+              <div class="tl-time" id="tl1Time">03:17</div>
+              <div class="tl-title">İlk bildirim alındı</div>
+              <div class="tl-desc" id="tl1Desc">112 çağrı merkezi — enkaz bildirimi</div>
+            </div>
+          </div>
+          <div class="tl-item">
+            <div class="tl-line">
+              <div class="tl-dot" style="border-color:#e8791a;background:#1a0800"></div>
+              <div class="tl-connector"></div>
+            </div>
+            <div class="tl-body">
+              <div class="tl-time" id="tl2Time">03:19</div>
+              <div class="tl-title">Olay tekilleştirildi</div>
+              <div class="tl-desc" id="tl2Desc">DBSCAN kümeleme — 14 bildirim tek olay altında</div>
+            </div>
+          </div>
+          <div class="tl-item">
+            <div class="tl-line">
+              <div class="tl-dot" style="border-color:#5b8dee;background:#00001a"></div>
+              <div class="tl-connector"></div>
+            </div>
+            <div class="tl-body">
+              <div class="tl-time" id="tl3Time">03:24</div>
+              <div class="tl-title">YZ analizi tamamlandı</div>
+              <div class="tl-desc" id="tl3Desc">Risk skoru: 0.87 — Kritik — haritaya eklendi</div>
+            </div>
+          </div>
+          <div class="tl-item">
+            <div class="tl-line">
+              <div class="tl-dot" id="tlKararDot" style="border-color:rgba(255,255,255,0.12);background:#111"></div>
+            </div>
+            <div class="tl-body">
+              <div class="tl-time" id="tlKararTime">—</div>
+              <div class="tl-title" id="tlKararTitle" style="color:rgba(255,255,255,0.3)">Yetkili kararı bekleniyor</div>
+              <div class="tl-desc" id="tlKararDesc"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+    </div>
+
+    <!-- SAĞ KOL -->
+    <div class="side-col">
+
+      <!-- Demo linki -->
+      
+
+      <!-- Konum -->
+      <div class="card">
+        <div class="card-label">Konum</div>
+        <div class="mini-map">
+          <svg viewBox="0 0 320 120" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Olay konum haritası — Hatay Antakya">
+            <rect width="320" height="120" fill="#141a14"/>
+            <line x1="0" y1="60" x2="320" y2="60" stroke="#1e2a1e" stroke-width="10"/>
+            <line x1="160" y1="0" x2="160" y2="120" stroke="#1e2a1e" stroke-width="6"/>
+            <line x1="0" y1="35" x2="320" y2="35" stroke="#192019" stroke-width="2"/>
+            <line x1="0" y1="85" x2="320" y2="85" stroke="#192019" stroke-width="2"/>
+            <line x1="80" y1="0" x2="80" y2="120" stroke="#192019" stroke-width="2"/>
+            <line x1="240" y1="0" x2="240" y2="120" stroke="#192019" stroke-width="2"/>
+            <circle cx="160" cy="62" r="24" fill="#df2638" fill-opacity=".07"/>
+            <circle cx="160" cy="62" r="14" fill="#df2638" fill-opacity=".16"/>
+            <circle cx="160" cy="62" r="6" fill="#df2638"/>
+          </svg>
+          <div class="map-label">36.2021°K, 36.1607°D</div>
+        </div>
+      </div>
+
+      <!-- İstatistikler -->
+      <div class="stat-grid">
+        <div class="stat-item">
+          <div class="stat-val" id="statBildirim">14</div>
+          <div class="stat-lbl">Toplam bildirim</div>
+        </div>
+        <div class="stat-item">
+          <div class="stat-val">3</div>
+          <div class="stat-lbl">Kaynak türü</div>
+        </div>
+        <div class="stat-item">
+          <div class="stat-val" id="gecenSure">—</div>
+          <div class="stat-lbl">İlk bildirimden bu yana</div>
+        </div>
+        <div class="stat-item">
+          <div class="stat-val">4–6</div>
+          <div class="stat-lbl">Tahmini kişi</div>
+        </div>
+      </div>
+
+      <!-- Özet -->
+      <div class="card">
+        <div class="card-label">Özet</div>
+        <div class="detail-list">
+          <div class="detail-row">
+            <span class="detail-key">Afet</span>
+            <span class="detail-val" id="detAfet">Deprem</span>
+          </div>
+          <div class="detail-row">
+            <span class="detail-key">İhtiyaç</span>
+            <span class="detail-val" id="detIhtiyac">Arama Kurtarma</span>
+          </div>
+          <div class="detail-row">
+            <span class="detail-key">Risk</span>
+            <span class="detail-val" id="detRisk" style="color:#df2638">Kritik</span>
+          </div>
+          <div class="detail-row">
+            <span class="detail-key">Kaynak</span>
+            <span class="detail-val" id="detKaynak">112 Çağrı Merkezi</span>
+          </div>
+          <div class="detail-row">
+            <span class="detail-key">Konum</span>
+            <span class="detail-val" id="detKonum">Hatay / Antakya</span>
+          </div>
+        </div>
+      </div>
+
+      <hr class="divider">
+
+      <!-- Yetkili Karar -->
+      <div class="card">
+        <div class="karar-header">
+          <div class="karar-title">Yetkili Kararı</div>
+          <div class="karar-sub">Yetkili kararını kaydedin — karar olay geçmişine işlenir.</div>
+        </div>
+        <div class="karar-options">
+          <button class="karar-btn kb-deploy" onclick="selectKarar(this,'deploy')">Ekip gönderildi — doğru öncelik</button>
+          <button class="karar-btn kb-escalate" onclick="selectKarar(this,'escalate')">Üst makama iletildi</button>
+          <button class="karar-btn kb-monitor" onclick="selectKarar(this,'monitor')">İzlemeye alındı — bekle</button>
+          <button class="karar-btn kb-false" onclick="selectKarar(this,'false')">Yanlış alarm — kapat</button>
+        </div>
+        <textarea class="karar-note" id="kararNote" placeholder="Ek not (isteğe bağlı)..." rows="3"></textarea>
+        <button class="submit-btn" id="submitBtn" onclick="kararKaydet()">Kararı Kaydet</button>
+        <div class="submit-note" id="submitNote">Yetkili kararı API'ye kaydedilir.</div>
+      </div>
+
+    </div>
+  </main>
+
+  <footer class="footer">
+    <strong>Lumera — TEKNOFEST'26</strong>
+    <span>Akıllı Teknolojiler ve Sistem Tasarımı Kategorisi</span>
+  </footer>
+
+</div>
+<script>
+  const API_URL = 'https://secrets-sat-wrapping-shame.trycloudflare.com';
+
+  let seciliKarar = null;
+  let extraAcik = false;
+  let aktifOlayId = 'E-142';
+
+  function formatLabel(str) {
+    if (!str) return '-';
+    return String(str).replace(/_/g, ' ').toLowerCase().replace(/\b\w/g, c => c.toUpperCase());
+  }
+
+  function formatId(id) {
+    if (!id) return '-';
+    if (String(id).startsWith('E-')) return id;
+    return 'E-' + String(id).slice(0, 6).toUpperCase();
+  }
+
+
+  function formatSource(source) {
+    const map = {
+      'MOBILE_APP': 'Mobil Uygulama',
+      'CALLCENTER': '112 Çağrı Merkezi',
+      'CALL_CENTER': '112 Çağrı Merkezi',
+      'FIELD': 'Saha Ekibi',
+      'FIELD_TEAM': 'Saha Ekibi',
+      'WHATSAPP': 'WhatsApp',
+      'TWITTER': 'Sosyal Medya',
+      'FORM': 'Web Formu',
+      'WEB_FORM': 'Web Formu',
+      'GONULLU': 'Gönüllü Bildirimi',
+      'STK': 'STK Kanalı'
+    };
+    return map[source] || formatLabel(source) || '-';
+  }
+
+  function getRiskClass(urgency, score) {
+    const v = String(urgency || '').toLowerCase();
+    if (v.includes('kritik') || v.includes('critical') || score >= 0.8) return 'kritik';
+    if (v.includes('yuksek') || v.includes('high') || score >= 0.6) return 'yuksek';
+    if (v.includes('orta') || v.includes('medium') || score >= 0.4) return 'orta';
+    return 'dusuk';
+  }
+
+  function sayfayiDoldur(data) {
+    if (!data) return;
+    aktifOlayId = data.event_id;
+
+    const id = formatId(data.event_id);
+    const score = Number(data.risk_score || 0);
+    const riskClass = getRiskClass(data.urgency, score);
+    const disasterType = formatLabel(data.disaster_type) || 'Belirlenemedi';
+    const needType = formatLabel(data.need_type) || 'Genel Yardim';
+    const urgency = formatLabel(data.urgency) || 'Orta';
+    const kaynak = formatSource(data.source) || '-';
+    const konum = data.location_name || 'Belirtilmedi';
+    const zaman = data.last_update || '-';
+
+    // Breadcrumb
+    const bc = document.querySelector('.breadcrumb .current');
+    if (bc) bc.textContent = 'Olay ' + id + ' - ' + konum;
+
+    // Baslik
+    const evId = document.querySelector('.event-id');
+    if (evId) evId.textContent = 'OLAY ' + id + '  .  ' + zaman;
+    const evTitle = document.querySelector('.event-title');
+    if (evTitle) evTitle.textContent = disasterType + ' / ' + needType;
+    const evLoc = document.querySelector('.event-location');
+    if (evLoc) evLoc.textContent = konum;
+
+    // Badge
+    const badgeRow = document.querySelector('.badge-row');
+    if (badgeRow) {
+      const urgencyBadgeClass = riskClass === 'kritik' ? 'badge-red' : riskClass === 'yuksek' ? 'badge-orange' : 'badge-gray';
+      badgeRow.innerHTML =
+        '<span class="badge ' + urgencyBadgeClass + '">' + urgency + '</span>' +
+        '<span class="badge badge-orange">' + disasterType + '</span>' +
+        '<span class="badge badge-gray">' + (data.message_count || 1) + ' bildirim</span>';
+    }
+
+    // Risk skoru
+    const riskEl = document.querySelector('.risk-value');
+    if (riskEl) {
+      riskEl.textContent = score.toFixed(2);
+      riskEl.className = 'risk-value ' + riskClass;
+    }
+
+    // Bildirimler
+    const sourceColors = {
+      '112 Çağrı Merkezi': '#df2638',
+      '112 Cagri Merkezi': '#df2638',
+      'Mobil Uygulama': '#5b8dee',
+      'Sosyal Medya': '#5b8dee',
+      'WhatsApp': '#25D366',
+      'Saha Ekibi': '#2e8b57',
+      'Gönüllü Bildirimi': '#9b59b6',
+      'Gonullu Bildirimi': '#9b59b6',
+      'STK Kanalı': '#e8791a',
+      'Stk Kanali': '#e8791a'
+    };
+    const sourceColor = sourceColors[kaynak] || '#888';
+    const bildirimList = document.querySelector('.bildirim-list');
+    if (bildirimList) {
+      bildirimList.innerHTML =
+        '<div class="bildirim-card">' +
+          '<div class="bildirim-top">' +
+            '<span class="bildirim-source"><span class="source-dot" style="background:' + sourceColor + '"></span>' + kaynak + '</span>' +
+            '<span class="bildirim-time">' + zaman + '</span>' +
+          '</div>' +
+          '<div class="bildirim-text">"' + (data.message || 'Mesaj bulunamadi.') + '"</div>' +
+        '</div>' +
+        (Number(data.message_count) > 1 ?
+          '<div class="bildirim-card" style="opacity:0.55"><div class="bildirim-top"><span class="bildirim-source"><span class="source-dot" style="background:#555"></span>Diger kaynaklar</span></div>' +
+          '<div class="bildirim-text">Bu olayla iliskilendirilmis ' + (Number(data.message_count) - 1) + ' ek bildirim mevcut.</div></div>'
+        : '') +
+        '<button class="show-more-btn" id="showMoreBtn" onclick="toggleMore()">Tum bildirimleri goster</button>';
+    }
+
+    // YZ analizi
+    const aiText = document.querySelector('.ai-text');
+    if (aiText) aiText.innerHTML =
+      '<strong>' + (data.message_count || 1) + ' bildirim</strong> bu olayla iliskilendirildi. ' +
+      'Afet turu <strong>' + disasterType + '</strong> olarak siniflandirildi. ' +
+      'Oncelikli ihtiyac: <strong>' + needType + '</strong>. ' +
+      'Risk skoru <strong>' + score.toFixed(2) + '</strong> olarak hesaplandi.';
+
+    // Guven dagilimi
+    const mainPct = Math.round(70 + score * 20);
+    const rest = 100 - mainPct;
+    const confRows = document.querySelector('.conf-rows');
+    if (confRows) confRows.innerHTML =
+      '<div class="conf-row"><span class="conf-lbl">' + disasterType + '</span><div class="conf-track"><div class="conf-fill" style="background:#df2638" data-pct="' + mainPct + '"></div></div><span class="conf-pct">%' + mainPct + '</span></div>' +
+      '<div class="conf-row"><span class="conf-lbl">Diger</span><div class="conf-track"><div class="conf-fill" style="background:#444" data-pct="' + rest + '"></div></div><span class="conf-pct">%' + rest + '</span></div>';
+
+    // Ozet
+    const detAfet = document.getElementById('detAfet');
+    const detIhtiyac = document.getElementById('detIhtiyac');
+    const detRisk = document.getElementById('detRisk');
+    const detKaynak = document.getElementById('detKaynak');
+    const detKonum = document.getElementById('detKonum');
+    if (detAfet) detAfet.textContent = disasterType;
+    if (detIhtiyac) detIhtiyac.textContent = needType;
+    if (detRisk) { detRisk.textContent = urgency; detRisk.style.color = riskClass === 'kritik' ? '#df2638' : riskClass === 'yuksek' ? '#e8791a' : 'inherit'; }
+    if (detKaynak) detKaynak.textContent = kaynak;
+    if (detKonum) detKonum.textContent = konum;
+
+    // Zaman cizelgesi
+    const tl1Time = document.getElementById('tl1Time');
+    const tl1Desc = document.getElementById('tl1Desc');
+    const tl2Time = document.getElementById('tl2Time');
+    const tl3Time = document.getElementById('tl3Time');
+    const tl3Desc = document.getElementById('tl3Desc');
+    if (tl1Time) tl1Time.textContent = zaman;
+    if (tl1Desc) tl1Desc.textContent = kaynak + ' — ' + disasterType.toLowerCase() + ' bildirimi';
+    if (tl2Time) tl2Time.textContent = zaman;
+    if (tl3Time) tl3Time.textContent = zaman;
+    if (tl3Desc) tl3Desc.textContent = 'Risk skoru: ' + score.toFixed(2) + ' — ' + urgency + ' — haritaya eklendi';
+
+    // Stat
+    const statBildirim = document.getElementById('statBildirim');
+    if (statBildirim) statBildirim.textContent = data.message_count || 1;
+
+    // Gecen sure
+    if (data.last_update) {
+      const el = document.getElementById('gecenSure');
+      if (el) el.textContent = data.last_update;
+    }
+
+    // Guven barlari
+    setTimeout(() => {
+      document.querySelectorAll('.conf-fill').forEach(el => {
+        el.style.width = el.dataset.pct + '%';
+      });
+    }, 300);
+  }
+
+  async function init() {
+    const params = new URLSearchParams(window.location.search);
+    const id = params.get('id');
+
+    if (!id) {
+      console.warn('URL içinde olay id yok. Local veriye bakılıyor.');
+      const savedEvents = JSON.parse(localStorage.getItem('lumeraEvents')) || [];
+      if (savedEvents[0]) sayfayiDoldur(savedEvents[0]);
+      return;
+    }
+
+    try {
+      const res = await fetch(`${API_URL}/events/${id}`);
+      if (!res.ok) throw new Error('API olayı getiremedi');
+
+      const olay = await res.json();
+      sayfayiDoldur(olay);
+    } catch (e) {
+      console.error(e);
+
+      // API çalışmazsa yedek olarak localStorage kullanılır
+      const savedEvents = JSON.parse(localStorage.getItem('lumeraEvents')) || [];
+      const olay = savedEvents.find(e => e.event_id === id) || savedEvents[0];
+
+      if (olay) sayfayiDoldur(olay);
+    }
+  }
+
+  init();
+
+  function toggleMore() {
+    extraAcik = !extraAcik;
+    const extra = document.getElementById('extraBildirimler');
+    const btn = document.getElementById('showMoreBtn');
+    if (!extra || !btn) return;
+    if (extraAcik) {
+      extra.style.display = 'flex';
+      btn.textContent = 'Daha az goster';
+    } else {
+      extra.style.display = 'none';
+      btn.textContent = '11 bildirimi daha goster';
+    }
+  }
+
+  function gecenSureHesapla() {
+    const baslangic = new Date('2025-02-14T03:17:00');
+    const diff = Math.floor((new Date() - baslangic) / 60000);
+    const el = document.getElementById('gecenSure');
+    if (el && el.textContent === '-') {
+      el.textContent = diff < 60 ? diff + ' dk' : Math.floor(diff / 60) + ' sa';
+    }
+  }
+
+  gecenSureHesapla();
+  setInterval(gecenSureHesapla, 30000);
+
+  window.addEventListener('DOMContentLoaded', () => {
+    setTimeout(() => {
+      document.querySelectorAll('.conf-fill').forEach(el => {
+        el.style.width = el.dataset.pct + '%';
+      });
+    }, 300);
+  });
+
+  function selectKarar(btn, id) {
+    document.querySelectorAll('.karar-btn').forEach(b => b.classList.remove('selected'));
+    btn.classList.add('selected');
+    seciliKarar = id;
+  }
+
+  async function kararKaydet() {
+    if (!seciliKarar) {
+      document.querySelector('.karar-btn').style.outline = '1px solid #df2638';
+      setTimeout(() => document.querySelector('.karar-btn').style.outline = '', 1000);
+      return;
+    }
+
+    const kararMap = {
+      deploy: {
+        status: 'EKIP_YONLENDIRILDI',
+        decision: 'ARAMA_KURTARMA_GONDER',
+        assigned_team: 'AKUT-2'
+      },
+      escalate: {
+        status: 'INCELENIYOR',
+        decision: 'ONCELIGI_ARTIR',
+        assigned_team: ''
+      },
+      monitor: {
+        status: 'INCELENIYOR',
+        decision: 'EK_BILGI_ISTE',
+        assigned_team: ''
+      },
+      false: {
+        status: 'YANLIS_IHBAR',
+        decision: 'YANLIS_IHBAR',
+        assigned_team: ''
+      }
+    };
+
+    const secim = kararMap[seciliKarar];
+    const not = document.getElementById('kararNote').value.trim();
+
+    const btn = document.getElementById('submitBtn');
+    btn.disabled = true;
+    btn.textContent = 'Kaydediliyor...';
+
+    try {
+      const res = await fetch(`${API_URL}/events/${aktifOlayId}/authority-decision`, {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          status: secim.status,
+          decision: secim.decision,
+          assigned_team: secim.assigned_team,
+          authority_note: not,
+          decided_by: 'Yetkili Kullanıcı'
+        })
+      });
+
+      if (!res.ok) throw new Error('Karar API’ye kaydedilemedi');
+
+      btn.classList.add('success');
+      btn.textContent = 'Karar Kaydedildi';
+      document.getElementById('submitNote').textContent = 'Yetkili kararı API’ye kaydedildi.';
+
+      const now = new Date();
+      const saat = now.toLocaleTimeString('tr-TR', { hour: '2-digit', minute: '2-digit' });
+
+      document.getElementById('tlKararTime').textContent = saat;
+      document.getElementById('tlKararTitle').style.color = '';
+
+      const kararMetin = {
+        deploy: 'Ekip yönlendirildi',
+        escalate: 'Üst makama iletildi',
+        monitor: 'İzlemeye alındı',
+        false: 'Yanlış ihbar olarak kapatıldı'
+      };
+
+      document.getElementById('tlKararTitle').textContent = kararMetin[seciliKarar];
+      document.getElementById('tlKararDesc').textContent = not || 'Yetkili kararı sisteme kaydedildi.';
+
+      const dotColors = {
+        deploy: '#2e8b57',
+        escalate: '#e8791a',
+        monitor: '#5b8dee',
+        false: '#555'
+      };
+
+      document.getElementById('tlKararDot').style.borderColor = dotColors[seciliKarar];
+
+      // Yedek olarak localStorage da güncellenir
+      const savedEvents = JSON.parse(localStorage.getItem('lumeraEvents')) || [];
+      const idx = savedEvents.findIndex(e => e.event_id === aktifOlayId);
+      if (idx !== -1) {
+        savedEvents[idx].authority_status = secim.status;
+        savedEvents[idx].authority_decision = secim.decision;
+        savedEvents[idx].authority_note = not;
+        savedEvents[idx].assigned_team = secim.assigned_team;
+        localStorage.setItem('lumeraEvents', JSON.stringify(savedEvents));
+      }
+    } catch (e) {
+      console.error(e);
+      btn.disabled = false;
+      btn.textContent = 'Tekrar Dene';
+      document.getElementById('submitNote').textContent = 'API bağlantısı kurulamadı. Linki kontrol edin.';
+    }
+  }
+
+</script>
+</body>
+</html>

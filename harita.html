@@ -1,0 +1,393 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Lumera | Harita</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://unpkg.com/leaflet/dist/leaflet.css" />
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body { background: #1f1f1f; color: white; font-family: 'Inter', sans-serif; overflow-x: hidden; }
+
+    .navbar { width: 100%; height: 72px; background: #0d0d0d; border-bottom: 1px solid rgba(255,255,255,0.08); display: flex; align-items: center; justify-content: space-between; padding: 0 70px; }
+    .brand { display: flex; align-items: center; gap: 12px; color: white; text-decoration: none; font-weight: 800; font-size: 1.25rem; }
+    .nav-links { list-style: none; display: flex; gap: 34px; }
+    .nav-links a { text-decoration: none; color: rgba(255,255,255,0.55); font-weight: 700; font-size: 0.95rem; }
+    .nav-links a.active, .nav-links a:hover { color: #df2638; }
+
+    .page { max-width: 1450px; margin: 0 auto; padding: 32px 36px; }
+
+    .page-header { display: flex; align-items: flex-start; justify-content: space-between; margin-bottom: 28px; }
+    .section-label { color: #df2638; letter-spacing: 6px; font-size: 0.8rem; font-weight: 900; margin-bottom: 10px; }
+    .page-title { font-size: 2.2rem; font-weight: 900; margin-bottom: 10px; }
+    .page-title span { color: #df2638; }
+    .page-desc { color: rgba(255,255,255,0.55); max-width: 600px; line-height: 1.6; font-size: 0.9rem; }
+
+    .header-actions { display: flex; gap: 10px; align-items: center; margin-top: 4px; flex-shrink: 0; }
+
+    .refresh-btn {
+      background: #df2638;
+      color: white;
+      border: none;
+      padding: 9px 18px;
+      border-radius: 999px;
+      font-weight: 700;
+      font-size: 0.82rem;
+      cursor: pointer;
+      transition: 0.2s;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .refresh-btn:hover { background: #ff3b4f; }
+    .refresh-btn.loading { opacity: 0.6; cursor: not-allowed; }
+
+    .clear-btn { background: transparent; color: rgba(255,255,255,0.45); border: 1px solid rgba(255,255,255,0.15); padding: 8px 16px; border-radius: 999px; font-weight: 700; font-size: 0.8rem; cursor: pointer; transition: 0.2s; }
+    .clear-btn:hover { border-color: #df2638; color: #df2638; }
+
+    .api-status { font-size: 0.75rem; color: rgba(255,255,255,0.35); display: flex; align-items: center; gap: 6px; }
+    .api-dot { width: 7px; height: 7px; border-radius: 50%; background: #2e8b57; }
+    .api-dot.error { background: #df2638; }
+
+    .map-layout { display: grid; grid-template-columns: 310px 1fr 340px; gap: 22px; align-items: stretch; }
+
+    .panel { background: #0f0f0f; border: 1px solid rgba(255,255,255,0.08); border-radius: 22px; padding: 22px; box-shadow: 0 18px 45px rgba(0,0,0,0.25); }
+    .panel h2 { font-size: 1.05rem; margin-bottom: 18px; }
+
+    .event-list { display: flex; flex-direction: column; gap: 12px; max-height: 560px; overflow-y: auto; padding-right: 4px; }
+
+    .event-card { background: #181818; border: 1px solid rgba(255,255,255,0.08); border-left: 4px solid #df2638; border-radius: 14px; padding: 14px; cursor: pointer; transition: 0.2s; }
+    .event-card:hover { background: #222; transform: translateY(-2px); }
+    .event-card strong { display: block; font-size: 0.95rem; margin-bottom: 6px; }
+    .event-card p { color: rgba(255,255,255,0.58); font-size: 0.82rem; line-height: 1.4; }
+
+    .badge { display: inline-block; padding: 5px 10px; border-radius: 999px; font-size: 0.72rem; font-weight: 900; margin-top: 10px; }
+    .badge-kritik { background: #df2638; color: white; }
+    .badge-yuksek { background: #e8791a; color: white; }
+    .badge-orta   { background: #d6aa22; color: white; }
+    .badge-dusuk  { background: #2e8b57; color: white; }
+
+    .map-box { height: 580px; overflow: hidden; border-radius: 24px; border: 1px solid rgba(255,255,255,0.1); box-shadow: 0 18px 45px rgba(0,0,0,0.35); }
+    #map { width: 100%; height: 100%; }
+
+    .detail-empty { color: rgba(255,255,255,0.48); line-height: 1.6; font-size: 0.9rem; }
+
+    .detail-row { padding: 10px 0; border-bottom: 1px solid rgba(255,255,255,0.08); }
+    .detail-row:last-of-type { border-bottom: none; }
+    .detail-row small { display: block; color: rgba(255,255,255,0.35); font-size: 0.7rem; margin-bottom: 4px; text-transform: uppercase; letter-spacing: 1px; font-weight: 800; }
+    .detail-row strong { color: white; font-size: 0.92rem; }
+
+    .detail-risk-score { font-size: 1.8rem; font-weight: 900; }
+    .risk-kritik { color: #df2638; }
+    .risk-yuksek { color: #e8791a; }
+    .risk-orta   { color: #d6aa22; }
+    .risk-dusuk  { color: #2e8b57; }
+
+    .detail-note { margin-top: 14px; padding: 14px; background: rgba(223,38,56,0.1); border-left: 3px solid #df2638; border-radius: 8px; color: rgba(255,255,255,0.7); line-height: 1.5; font-size: 0.85rem; }
+
+    .detail-link { display: block; width: 100%; margin-top: 14px; padding: 12px; background: #df2638; color: white; text-align: center; border-radius: 999px; font-size: 0.88rem; font-weight: 800; text-decoration: none; transition: 0.2s; }
+    .detail-link:hover { background: #ff3b4f; }
+
+    .legend { margin-top: 22px; display: flex; gap: 12px; flex-wrap: wrap; }
+    .legend-item { display: flex; align-items: center; gap: 8px; color: rgba(255,255,255,0.55); font-size: 0.8rem; }
+    .dot { width: 10px; height: 10px; border-radius: 50%; }
+    .dot.red    { background: #df2638; }
+    .dot.orange { background: #e8791a; }
+    .dot.yellow { background: #d6aa22; }
+    .dot.green  { background: #2e8b57; }
+
+    .custom-marker { background: transparent; border: none; }
+
+    .mobile-source { display: inline-flex; align-items: center; gap: 5px; font-size: 0.75rem; color: #5b8dee; margin-top: 4px; }
+
+    .loading-overlay { text-align: center; padding: 40px 20px; color: rgba(255,255,255,0.4); }
+
+    @media (max-width: 1100px) {
+      .map-layout { grid-template-columns: 1fr; }
+      .map-box { height: 480px; }
+      .navbar { padding: 0 28px; }
+    }
+    @media (max-width: 720px) {
+      .navbar { height: auto; padding: 18px 24px; flex-direction: column; gap: 16px; }
+      .nav-links { gap: 18px; flex-wrap: wrap; justify-content: center; }
+      .page-title { font-size: 1.8rem; }
+      .page { padding: 28px 20px; }
+      .page-header { flex-direction: column; gap: 12px; }
+    }
+  </style>
+</head>
+<body>
+
+  <nav class="navbar">
+    <a href="index.html" class="brand">
+      <svg width="32" height="32" viewBox="-24 -24 48 48" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+        <path d="M 0,-22 A 22,22 0 0 1 19,11" fill="none" stroke="#6B0F1A" stroke-width="2.8" stroke-linecap="round"/>
+        <path d="M 19,11 A 22,22 0 0 1 -9.5,20.8" fill="none" stroke="#6B0F1A" stroke-width="1.3" stroke-linecap="round" opacity="0.45"/>
+        <path d="M -19,11 A 22,22 0 0 1 0,-22" fill="none" stroke="#6B0F1A" stroke-width="0.7" stroke-linecap="round" opacity="0.2"/>
+        <path d="M 7,-14 A 15,15 0 0 1 15,7" fill="none" stroke="#9B1A28" stroke-width="1.2" stroke-linecap="round" opacity="0.6"/>
+        <text x="0" y="7" font-family="Georgia,serif" font-size="19" font-weight="700" fill="#6B0F1A" text-anchor="middle" letter-spacing="-1">LM</text>
+      </svg>
+      Lumera
+    </a>
+    <ul class="nav-links">
+      <li><a href="sistem.html">Sistem</a></li>
+      <li><a href="harita.html" class="active">Harita</a></li>
+      <li><a href="hakkinda.html">Hakkında</a></li>
+      <li><a href="olay_detay.html">Olay Detay</a></li>
+    </ul>
+  </nav>
+
+  <main class="page">
+
+    <div class="page-header">
+      <div>
+        <p class="section-label">YETKİLİ PANELİ</p>
+        <h1 class="page-title"><span>ETKİLEŞİMLİ</span> AFET RİSK HARİTASI</h1>
+        <p class="page-desc">API'den gelen afet bildirimleri harita üzerinde gösterilir. Bir olaya tıklandığında detaylar ve yetkili karar paneli açılır.</p>
+      </div>
+      <div class="header-actions">
+        <div class="api-status">
+          <span class="api-dot" id="apiDot"></span>
+          <span id="apiStatusText">Bağlanıyor...</span>
+        </div>
+        <button class="refresh-btn" id="refreshBtn" onclick="loadEvents()">
+          ↻ Olayları Yenile
+        </button>
+        <button class="clear-btn" onclick="localStorage.clear(); location.reload();">Önbelleği Temizle</button>
+      </div>
+    </div>
+
+    <section class="map-layout">
+
+      <aside class="panel">
+        <h2>Öncelikli Olaylar</h2>
+        <div class="event-list" id="eventList">
+          <div class="loading-overlay">Yükleniyor...</div>
+        </div>
+        <div class="legend">
+          <div class="legend-item"><span class="dot red"></span>Kritik</div>
+          <div class="legend-item"><span class="dot orange"></span>Yüksek</div>
+          <div class="legend-item"><span class="dot yellow"></span>Orta</div>
+          <div class="legend-item"><span class="dot green"></span>Düşük</div>
+        </div>
+      </aside>
+
+      <section class="map-box">
+        <div id="map"></div>
+      </section>
+
+      <aside class="panel">
+        <h2>Olay Detayı</h2>
+        <div id="detailPanel">
+          <p class="detail-empty">Haritadaki bir olaya veya soldaki olay kartına tıklayın.</p>
+        </div>
+      </aside>
+
+    </section>
+  </main>
+
+  <script src="https://unpkg.com/leaflet/dist/leaflet.js"></script>
+  <script>
+    // API URL — yeni link gelince sadece bunu değiştir
+    const API_URL = 'https://secrets-sat-wrapping-shame.trycloudflare.com';
+
+    let map;
+    let markers = [];
+    let tumOlaylar = [];
+
+    // Varsayılan olaylar — API yokken göster
+    const defaultEvents = [
+      { event_id: "E-142", disaster_type: "Deprem", need_type: "Enkaz", urgency: "Kritik", risk_score: 0.87, source: "CALL_CENTER", location_name: "Hatay / Antakya", latitude: 36.2023, longitude: 36.1613, message_count: 14 },
+      { event_id: "E-096", disaster_type: "Yangın", need_type: "Yangın Müdahalesi", urgency: "Yüksek", risk_score: 0.74, source: "MOBILE_APP", location_name: "Manisa / Yunusemre", latitude: 38.6191, longitude: 27.4289, message_count: 8 },
+      { event_id: "E-201", disaster_type: "Sel", need_type: "Tahliye", urgency: "Orta", risk_score: 0.52, source: "TWITTER", location_name: "İzmir / Bornova", latitude: 38.4622, longitude: 27.2214, message_count: 5 }
+    ];
+
+    document.addEventListener("DOMContentLoaded", () => {
+      initMap();
+      loadEvents();
+    });
+
+    function initMap() {
+      map = L.map("map").setView([38.7, 32.8], 6);
+      L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", { attribution: "© OpenStreetMap" }).addTo(map);
+    }
+
+    async function loadEvents() {
+      const btn = document.getElementById('refreshBtn');
+      btn.classList.add('loading');
+      btn.textContent = '↻ Yükleniyor...';
+
+      try {
+        const res = await fetch(API_URL + '/events');
+        if (!res.ok) throw new Error('API hatası');
+        const data = await res.json();
+        tumOlaylar = Array.isArray(data) ? data : (data.events || data.items || []);
+
+        // Risk skoru tutarlılığı
+        tumOlaylar = tumOlaylar.map(e => ({
+          ...e,
+          urgency: calcUrgency(e.risk_score),
+        }));
+
+        setApiStatus(true);
+      } catch (e) {
+        // API yoksa localStorage veya default
+        const saved = JSON.parse(localStorage.getItem('lumeraEvents') || '[]');
+        tumOlaylar = saved.length > 0 ? saved : defaultEvents;
+        setApiStatus(false);
+      }
+
+      renderEventList(tumOlaylar);
+      renderMarkers(tumOlaylar);
+      if (tumOlaylar.length > 0) showDetail(tumOlaylar[0]);
+
+      btn.classList.remove('loading');
+      btn.textContent = '↻ Olayları Yenile';
+
+      // URL'den id varsa o olayı göster
+      const params = new URLSearchParams(window.location.search);
+      const urlId = params.get('id');
+      if (urlId) {
+        const hedef = tumOlaylar.find(e => e.event_id === urlId) || tumOlaylar[0];
+        if (hedef) { showDetail(hedef); map.setView([hedef.latitude, hedef.longitude], 12); }
+      }
+    }
+
+    function setApiStatus(ok) {
+      const dot = document.getElementById('apiDot');
+      const txt = document.getElementById('apiStatusText');
+      if (ok) { dot.className = 'api-dot'; txt.textContent = 'API Bağlı'; }
+      else     { dot.className = 'api-dot error'; txt.textContent = 'Önbellek'; }
+    }
+
+    // Risk skoru → aciliyet etiket tutarlılığı
+    function calcUrgency(score) {
+      const s = Number(score || 0);
+      if (s >= 0.80) return 'Kritik';
+      if (s >= 0.60) return 'Yüksek';
+      if (s >= 0.35) return 'Orta';
+      return 'Düşük';
+    }
+
+    // Kaynak etiket düzeltme
+    function formatSource(source) {
+      const map = {
+        'MOBILE_APP': 'Mobil Uygulama',
+        'CALL_CENTER': '112 Çağrı Merkezi',
+        'TWITTER': 'Sosyal Medya',
+        'WHATSAPP': 'WhatsApp',
+        'FIELD_TEAM': 'Saha Ekibi',
+      };
+      return map[source] || source || '-';
+    }
+
+    function formatId(id) {
+      if (!id) return '-';
+      if (String(id).startsWith('E-')) return id;
+      return 'E-' + String(id).slice(0, 6).toUpperCase();
+    }
+
+    function formatLabel(str) {
+      if (!str) return '-';
+      return String(str).replace(/_/g, ' ').toLowerCase().replace(/\b\w/g, c => c.toUpperCase());
+    }
+
+    function renderEventList(events) {
+      const eventList = document.getElementById("eventList");
+      if (!events.length) { eventList.innerHTML = '<p class="detail-empty">Olay bulunamadı.</p>'; return; }
+      eventList.innerHTML = "";
+      events.forEach(event => {
+        const card = document.createElement("div");
+        card.className = "event-card";
+        const isMobile = event.source === 'MOBILE_APP';
+        card.innerHTML = `
+          <strong>${formatId(event.event_id)} — ${event.location_name}</strong>
+          <p>${formatLabel(event.disaster_type)} / ${formatLabel(event.need_type)}</p>
+          <p>Risk Skoru: ${Number(event.risk_score).toFixed(2)} &bull; Bildirim: ${event.message_count || 1}</p>
+          ${isMobile ? '<div class="mobile-source">📱 Mobil Uygulama</div>' : ''}
+          <span class="${getBadgeClass(event.urgency || calcUrgency(event.risk_score))}">${event.urgency || calcUrgency(event.risk_score)}</span>
+        `;
+        card.addEventListener("click", () => { showDetail(event); map.setView([event.latitude, event.longitude], 12); });
+        eventList.appendChild(card);
+      });
+    }
+
+    function renderMarkers(events) {
+      markers.forEach(m => map.removeLayer(m));
+      markers = [];
+      events.forEach(event => {
+        if (!event.latitude || !event.longitude) return;
+        const urgency = event.urgency || calcUrgency(event.risk_score);
+        const marker = L.marker([event.latitude, event.longitude], { icon: createMarkerIcon(urgency) }).addTo(map);
+        marker.bindPopup(`
+          <strong>${formatId(event.event_id)}</strong><br>
+          <b>Bölge:</b> ${event.location_name}<br>
+          <b>Afet:</b> ${formatLabel(event.disaster_type)}<br>
+          <b>Risk:</b> ${urgency}<br>
+          <a href="olay_detay.html?id=${event.event_id}" style="color:#df2638;font-weight:700;">Detayı Gör →</a>
+        `);
+        marker.on("click", () => showDetail(event));
+        markers.push(marker);
+      });
+    }
+
+    function createMarkerIcon(urgency) {
+      const color = getRiskColor(urgency);
+      return L.divIcon({
+        className: "custom-marker",
+        html: `<div style="width:24px;height:24px;background:${color};border:3px solid white;border-radius:50%;box-shadow:0 0 18px ${color};"></div>`,
+        iconSize: [24, 24], iconAnchor: [12, 12]
+      });
+    }
+
+    function showDetail(event) {
+      const detailPanel = document.getElementById("detailPanel");
+      const score = Number(event.risk_score || 0);
+      const urgency = event.urgency || calcUrgency(score);
+      const riskClass = getRiskClass(urgency, score);
+      const isMobile = event.source === 'MOBILE_APP';
+
+      detailPanel.innerHTML = `
+        <div class="detail-row"><small>Olay ID</small><strong>${formatId(event.event_id)}</strong></div>
+        <div class="detail-row"><small>Bölge</small><strong>${event.location_name || '-'}</strong></div>
+        <div class="detail-row"><small>Afet Türü</small><strong>${formatLabel(event.disaster_type)}</strong></div>
+        <div class="detail-row"><small>İhtiyaç Türü</small><strong>${formatLabel(event.need_type)}</strong></div>
+        <div class="detail-row"><small>Risk Durumu</small><strong>${urgency}</strong></div>
+        <div class="detail-row"><small>Risk Skoru</small><strong class="detail-risk-score ${riskClass}">${score.toFixed(2)}</strong></div>
+        <div class="detail-row"><small>Gelen Bildirim</small><strong>${event.message_count || 1}</strong></div>
+        <div class="detail-row">
+          <small>Kaynak</small>
+          <strong>${formatSource(event.source)}</strong>
+          ${isMobile ? '<div class="mobile-source">📱 Mobil Uygulama</div>' : ''}
+        </div>
+        <div class="detail-note">Risk düzeyi ve ihtiyaç bilgisi dikkate alınarak müdahale önceliği oluşturulur.</div>
+        <a href="olay_detay.html?id=${event.event_id}" class="detail-link">Olay Detayını Görüntüle →</a>
+      `;
+    }
+
+    function getRiskColor(urgency) {
+      const v = String(urgency).toLowerCase();
+      if (v.includes('kritik')) return '#df2638';
+      if (v.includes('yüksek') || v.includes('yuksek')) return '#e8791a';
+      if (v.includes('orta')) return '#d6aa22';
+      return '#2e8b57';
+    }
+
+    function getRiskClass(urgency, score) {
+      if (score >= 0.80) return 'risk-kritik';
+      if (score >= 0.60) return 'risk-yuksek';
+      if (score >= 0.35) return 'risk-orta';
+      return 'risk-dusuk';
+    }
+
+    function getBadgeClass(urgency) {
+      const v = String(urgency).toLowerCase();
+      if (v.includes('kritik')) return 'badge badge-kritik';
+      if (v.includes('yüksek') || v.includes('yuksek')) return 'badge badge-yuksek';
+      if (v.includes('orta')) return 'badge badge-orta';
+      return 'badge badge-dusuk';
+    }
+  </script>
+</body>
+</html>

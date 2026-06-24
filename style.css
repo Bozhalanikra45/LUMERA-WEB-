@@ -1,0 +1,195 @@
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;900&family=Bebas+Neue&display=swap');
+
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+:root {
+  --red: #D72638;
+  --red-dark: #a51d2b;
+  --bg: #0d0d0d;
+  --bg2: #141414;
+  --bg3: #1a1a1a;
+  --border: #2a2a2a;
+  --text: #e8e8e8;
+  --text-muted: #888;
+  --white: #ffffff;
+}
+
+html { scroll-behavior: smooth; }
+
+body {
+  font-family: 'Inter', sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  line-height: 1.6;
+  overflow-x: hidden;
+}
+
+/* ── NAV ── */
+nav {
+  position: fixed;
+  top: 0; left: 0; right: 0;
+  z-index: 1000;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 18px 60px;
+  background: rgba(13,13,13,0.92);
+  backdrop-filter: blur(12px);
+  border-bottom: 1px solid var(--border);
+}
+
+.Lumera-Logo {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  text-decoration: none;
+  font-weight: 700;
+  font-size: 1.2rem;
+  color: var(--white);
+  letter-spacing: 0.5px;
+}
+
+.kirmizi-yuvarlak {
+  width: 28px; height: 28px;
+  background: var(--red);
+  border-radius: 50%;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 0.7rem;
+  font-weight: 900;
+  color: white;
+}
+
+.logo-linkleri {
+  display: flex;
+  gap: 36px;
+  list-style: none;
+}
+
+.logo-linkleri a {
+  text-decoration: none;
+  color: var(--text-muted);
+  font-size: 0.95rem;
+  font-weight: 500;
+  transition: color 0.2s;
+}
+
+.logo-linkleri a:hover {
+  color: var(--red);
+}
+
+/* ── HEADER (HERO) ── */
+.HEADER {
+  min-height: 100vh;
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  overflow: hidden;
+}
+
+.HEADER-bg {
+  position: absolute;
+  inset: 0;
+  background: 
+    radial-gradient(ellipse at 50% 60%, rgba(215,38,56,0.18) 0%, transparent 65%),
+    linear-gradient(180deg, #0d0d0d 0%, #1a0608 50%, #0d0d0d 100%);
+}
+
+.HEADER-bg-img {
+  position: absolute;
+  inset: 0;
+  background-image: url('sismograf.jpg');
+  background-size: cover;
+  background-position: center;
+  opacity: 0.07;
+  filter: grayscale(100%);
+}
+
+.HEADER-content {
+  position: relative;
+  z-index: 2;
+  max-width: 860px;
+  padding: 0 24px;
+}
+
+.HEADER-label {
+  display: inline-block;
+  font-size: 0.8rem;
+  letter-spacing: 3px;
+  text-transform: uppercase;
+  color: var(--text-muted);
+  margin-bottom: 28px;
+}
+
+.HEADER-label::before,
+.HEADER-label::after {
+  content: '—';
+  margin: 0 8px;
+  color: var(--red);
+}
+
+.HEADER h1 {
+  font-family: 'Bebas Neue', sans-serif;
+  font-size: clamp(3.5rem, 9vw, 7.5rem);
+  line-height: 0.95;
+  letter-spacing: 2px;
+  color: var(--white);
+  margin-bottom: 24px;
+}
+
+.kirmizi { color: var(--red); }
+.soluk { color: rgba(255,255,255,0.55); }
+
+.HEADER-subtitle {
+  font-size: 1.05rem;
+  color: var(--text-muted);
+  max-width: 540px;
+  margin: 0 auto 40px;
+  line-height: 1.7;
+  text-align: center;
+}
+
+.HEADER-subtitle br + * ,
+.HEADER-subtitle {
+  display: block;
+}
+
+.ana-buton {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  background: var(--transparent);
+  color: white ;
+  text-decoration: none;
+  padding: 14px 32px;
+  font-weight: 700;
+  font-size: 0.95rem;
+  border-radius: 2px solid var(--red);
+  transition: background 0.2s, transform 0.15s;
+}
+
+.ana-buton:hover {
+  background: var(--red-dark);
+  transform: translateY(-1px);
+}
+
+/* ── FOOTER ── */
+footer {
+  border-top: 1px solid var(--border);
+  padding: 32px 60px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  color: var(--text-muted);
+  font-size: 0.82rem;
+  height: auto;
+}
+
+.foot-logo {
+  font-weight: 700;
+  color: var(--white);
+  font-size: 0.9rem;
+}
+
+.foot-logo span { color: var(--white); }
